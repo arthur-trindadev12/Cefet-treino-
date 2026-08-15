@@ -631,6 +631,816 @@ function attachQuizHandlers(){
     });
   });
 }
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caderno CEFET — Prep 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #16233F;
+    --navy-2: #1F3357;
+    --navy-3: #2A4570;
+    --paper: #F3EEDD;
+    --paper-2: #EAE3CB;
+    --ink: #1B2A4A;
+    --muted: #6B6455;
+    --amber: #E3A335;
+    --amber-ink: #6B4A0E;
+    --red: #B23A2E;
+    --line: rgba(27,42,74,0.14);
+    --line-dark: rgba(243,238,221,0.16);
+    --radius: 3px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--navy);
+    background-image:
+      radial-gradient(1200px 600px at 10% -10%, rgba(227,163,53,0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(76,122,150,0.10), transparent 55%);
+    color: var(--paper);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,.display{ font-family:'Fraunces', serif; font-weight:600; letter-spacing:-0.01em; }
+  .mono{ font-family:'IBM Plex Mono', monospace; letter-spacing:0.02em; }
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px 28px;
+    background: rgba(22,35,63,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .brand .mark{
+    width:30px; height:30px; border:1.5px solid var(--amber); border-radius:2px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono'; font-size:12px; font-weight:600; color:var(--amber);
+    transform: rotate(-4deg);
+  }
+  .brand .word{ font-family:'Fraunces'; font-weight:700; font-size:18px; letter-spacing:-0.01em; }
+  .brand .word span{ color: var(--amber); }
+  .countdown-chip{
+    font-family:'IBM Plex Mono'; font-size:12px; color: var(--paper);
+    border:1px solid var(--line-dark); border-radius: 20px; padding:6px 14px;
+    display:flex; align-items:center; gap:8px; white-space:nowrap;
+  }
+  .countdown-chip b{ color: var(--amber); font-size:13px; }
+
+  /* ---------- Layout ---------- */
+  main{ max-width: 1040px; margin: 0 auto; padding: 40px 24px 90px; }
+  .crumbs{ font-family:'IBM Plex Mono'; font-size:12px; color: rgba(243,238,221,0.55); margin-bottom:18px; text-transform:uppercase; letter-spacing:0.06em;}
+  .crumbs button{ background:none; border:none; color: rgba(243,238,221,0.55); font-family:inherit; font-size:inherit; padding:0; text-decoration:underline; text-underline-offset:2px;}
+  .crumbs button:hover{ color: var(--amber); }
+
+  /* ---------- Hero / dashboard ---------- */
+  .hero{ display:flex; flex-wrap:wrap; gap:36px; align-items:flex-end; margin-bottom:36px; }
+  .hero h1{ font-size: clamp(28px, 4vw, 40px); line-height:1.1; margin:0 0 10px; max-width:560px;}
+  .hero p{ color: rgba(243,238,221,0.72); max-width: 480px; line-height:1.55; margin:0; font-size:15px;}
+  .stamp{
+    margin-left:auto;
+    border:1.5px solid var(--red); color:var(--red);
+    border-radius:4px; padding:14px 20px; transform: rotate(3deg);
+    text-align:center; background: rgba(178,58,46,0.06);
+  }
+  .stamp .n{ font-family:'Fraunces'; font-weight:700; font-size:34px; line-height:1; }
+  .stamp .l{ font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; margin-top:4px;}
+
+  .info-strip{
+    display:flex; gap:0; flex-wrap:wrap; margin-bottom: 40px;
+    border:1px solid var(--line-dark); border-radius: var(--radius); overflow:hidden;
+  }
+  .info-strip .cell{
+    flex:1; min-width:120px; padding:14px 18px; border-right:1px solid var(--line-dark);
+  }
+  .info-strip .cell:last-child{ border-right:none; }
+  .info-strip .cell .num{ font-family:'Fraunces'; font-weight:700; font-size:22px; color:var(--amber); }
+  .info-strip .cell .lab{ font-size:11px; color:rgba(243,238,221,0.6); text-transform:uppercase; letter-spacing:0.05em; margin-top:2px;}
+
+  /* ---------- Subject grid ---------- */
+  .section-label{ font-family:'IBM Plex Mono'; font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:rgba(243,238,221,0.55); margin: 0 0 14px;}
+  .grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap:16px; margin-bottom:44px;}
+  .subject-card{
+    background: var(--navy-2); border:1px solid var(--line-dark); border-radius: var(--radius);
+    padding:20px; text-align:left; color:var(--paper); position:relative; overflow:hidden;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .subject-card:hover{ transform: translateY(-2px); border-color: var(--accent); }
+  .subject-card::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background: var(--accent);
+  }
+  .subject-card h3{ margin:0 0 4px; font-size:19px; }
+  .subject-card .tag{ font-size:12px; color:rgba(243,238,221,0.55); margin-bottom:16px;}
+  .bubbles{ display:flex; gap:6px; margin-bottom: 10px;}
+  .bubble{ width:14px; height:14px; border-radius:50%; border:1.5px solid var(--accent); }
+  .bubble.filled{ background: var(--accent); }
+  .subject-card .pct{ font-family:'IBM Plex Mono'; font-size:12px; color: rgba(243,238,221,0.65); }
+
+  /* ---------- Topic list ---------- */
+  .subj-header{ display:flex; align-items:center; gap:14px; margin-bottom:28px; }
+  .subj-header .dot{ width:12px; height:12px; border-radius:50%; background:var(--accent); }
+  .subj-header h1{ font-size: 30px; margin:0; }
+  .topic-row{
+    display:flex; align-items:center; gap:16px; padding:18px 20px; margin-bottom:10px;
+    background: var(--navy-2); border:1px solid var(--line-dark); border-radius: var(--radius);
+  }
+  .topic-row .idx{ font-family:'IBM Plex Mono'; font-size:12px; color: var(--accent); width:26px; flex-shrink:0;}
+  .topic-row .body{ flex:1; }
+  .topic-row h4{ margin:0 0 4px; font-family:'Fraunces'; font-weight:600; font-size:17px; }
+  .topic-row p{ margin:0; font-size:13px; color: rgba(243,238,221,0.6); line-height:1.4;}
+  .topic-row .status{ flex-shrink:0; }
+  .check{
+    width:26px; height:26px; border-radius:50%; border:1.5px solid var(--line-dark);
+    display:flex; align-items:center; justify-content:center; font-size:13px;
+  }
+  .check.done{ background: var(--accent); border-color: var(--accent); color: var(--navy); font-weight:700;}
+  .btn{
+    background: var(--amber); color: var(--navy); border:none; border-radius:20px;
+    padding:9px 18px; font-weight:600; font-size:13px;
+  }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn.ghost{ background:transparent; border:1px solid var(--line-dark); color:var(--paper); }
+  .btn.ghost:hover{ border-color: var(--amber); color:var(--amber); }
+  .btn:disabled{ opacity:0.4; cursor:not-allowed; }
+
+  /* ---------- Lesson page ---------- */
+  .lesson-card{
+    background: var(--paper); color: var(--ink); border-radius: var(--radius);
+    padding: 36px 40px; margin-bottom: 28px;
+  }
+  .lesson-card h1{ font-size:28px; margin: 0 0 6px; color: var(--ink);}
+  .lesson-card .kicker{ font-family:'IBM Plex Mono'; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent-ink, var(--muted)); margin-bottom:18px; display:block;}
+  .lesson-card h3{ font-size:18px; margin:24px 0 8px; color:var(--ink); }
+  .lesson-card p{ line-height:1.7; margin:0 0 14px; font-size:15.5px; color:var(--ink); }
+  .lesson-card ul, .lesson-card ol{ line-height:1.7; font-size:15.5px; margin:0 0 14px; padding-left:22px;}
+  .callout{
+    border-left: 3px solid var(--accent); background: rgba(0,0,0,0.035);
+    padding: 12px 16px; margin: 16px 0; border-radius: 0 3px 3px 0;
+  }
+  .callout .lab{ font-family:'IBM Plex Mono'; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent-ink,var(--muted)); display:block; margin-bottom:4px;}
+  .divider{ border:none; border-top:1px dashed var(--line); margin: 26px 0; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-block{ background: var(--navy-2); border:1px solid var(--line-dark); border-radius: var(--radius); padding: 26px 30px; }
+  .quiz-block > .qlabel{ font-family:'IBM Plex Mono'; font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:rgba(243,238,221,0.55); margin-bottom:18px; display:block;}
+  .question{ margin-bottom: 26px; padding-bottom:22px; border-bottom:1px solid var(--line-dark);}
+  .question:last-of-type{ border-bottom:none; margin-bottom:6px; padding-bottom:0;}
+  .question .qnum{ font-family:'IBM Plex Mono'; font-size:12px; color: var(--accent); margin-bottom:6px;}
+  .question .qtext{ font-family:'Fraunces'; font-size:16px; margin-bottom:14px; line-height:1.4;}
+  .opts{ display:flex; flex-direction:column; gap:10px; }
+  .write-row{ display:flex; gap:10px; margin-bottom:4px; flex-wrap:wrap; }
+  .write-input{
+    flex:1; min-width:200px; background: var(--navy); border:1px solid var(--line-dark); color:var(--paper);
+    padding:11px 14px; border-radius: var(--radius); font-size:14px; font-family:'IBM Plex Sans';
+  }
+  .write-input:focus{ outline:none; border-color: var(--accent); }
+  .write-input:disabled{ opacity:0.7; }
+  .write-submit{ flex-shrink:0; }
+  .write-feedback{ margin-top:10px; font-size:13.5px; padding:9px 12px; border-radius:3px; border:1px solid transparent; }
+  .write-feedback.correct{ background: rgba(91,165,123,0.14); border-color:#5BA57B; color:#BFE6CE; }
+  .write-feedback.wrong{ background: rgba(178,58,46,0.14); border-color: var(--red); color:#F2C6C1; }
+
+  /* ---------- Leitura tab ---------- */
+  .leitura-tabs{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+  .leitura-tab{
+    background: var(--navy-2); border:1px solid var(--line-dark); color: rgba(243,238,221,0.7);
+    padding:9px 18px; border-radius:20px; font-size:13px; display:flex; align-items:center; gap:8px;
+  }
+  .leitura-tab .dot{ width:8px; height:8px; border-radius:50%; }
+  .leitura-tab.active{ border-color: var(--accent-tab); color: var(--paper); background: var(--navy-3); }
+  .read-topic-title{ font-family:'Fraunces'; font-weight:600; font-size:22px; margin: 30px 0 4px; }
+  .read-topic-title:first-child{ margin-top:0; }
+  .read-topic-sub{ font-size:13px; color: var(--muted); margin-bottom:16px; }
+  .explain{ margin-top:10px; font-size:13.5px; color: rgba(243,238,221,0.72); line-height:1.55; padding:10px 12px; background:rgba(0,0,0,0.15); border-radius:3px;}
+  .quiz-footer{ display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding-top:18px; border-top:1px solid var(--line-dark); }
+  .quiz-footer .progress-text{ font-family:'IBM Plex Mono'; font-size:12px; color:rgba(243,238,221,0.55); }
+
+  /* ---------- Nav links ---------- */
+  .nav-links{ display:flex; align-items:center; gap:18px; }
+  .nav-link{ background:none; border:none; color: rgba(243,238,221,0.65); font-size:13px; font-family:'IBM Plex Sans'; padding:0; }
+  .nav-link:hover{ color: var(--amber); }
+  .nav-link.active{ color: var(--amber); font-weight:600; }
+
+  /* ---------- Simulado intro ---------- */
+  .exam-breakdown{ display:flex; flex-wrap:wrap; gap:10px; margin: 22px 0 30px; }
+  .exam-breakdown .chip{
+    border:1px solid var(--line-dark); border-radius:20px; padding:7px 16px; font-size:13px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .exam-breakdown .chip .dot{ width:8px; height:8px; border-radius:50%; }
+
+  /* ---------- Simulado active (timer bar) ---------- */
+  .timer-bar{
+    position:sticky; top:57px; z-index:15; background: var(--navy); border-bottom:1px solid var(--line-dark);
+    display:flex; align-items:center; justify-content:space-between; padding:12px 4px; margin-bottom:22px;
+  }
+  .timer-bar .clock{ font-family:'IBM Plex Mono'; font-size:20px; color:var(--amber); font-weight:600; }
+  .timer-bar .label{ font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:rgba(243,238,221,0.5); }
+  .exam-area-title{
+    font-family:'Fraunces'; font-size:20px; margin: 34px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line-dark);
+  }
+  .exam-area-title:first-of-type{ margin-top:6px; }
+  .exam-q{ background: var(--navy-2); border:1px solid var(--line-dark); border-radius: var(--radius); padding:20px 24px; margin-bottom:12px; }
+  .exam-q .qnum{ font-family:'IBM Plex Mono'; font-size:12px; color: rgba(243,238,221,0.5); margin-bottom:8px;}
+  .exam-q .qtext{ font-family:'Fraunces'; font-size:16px; margin-bottom:14px; line-height:1.4;}
+  .exam-opt{
+    text-align:left; background: var(--navy); border:1px solid var(--line-dark); color:var(--paper);
+    padding:10px 14px; border-radius: var(--radius); font-size:14px; display:flex; gap:10px; width:100%; margin-bottom:7px;
+  }
+  .exam-opt .letter{ font-family:'IBM Plex Mono'; color: rgba(243,238,221,0.5); flex-shrink:0; }
+  .exam-opt.selected{ border-color: var(--amber); background: rgba(227,163,53,0.12); }
+  .exam-submit-bar{ display:flex; justify-content:center; margin: 30px 0 10px; }
+
+  /* ---------- Review ---------- */
+  .score-hero{ display:flex; gap:22px; flex-wrap:wrap; align-items:center; margin-bottom:30px; }
+  .score-big{ font-family:'Fraunces'; font-weight:700; font-size:52px; color: var(--amber); line-height:1; }
+  .score-sub{ font-size:13px; color: rgba(243,238,221,0.6); }
+  .area-bars{ display:flex; flex-direction:column; gap:14px; margin-bottom:34px; }
+  .area-bar-row{ display:flex; align-items:center; gap:14px; }
+  .area-bar-row .name{ width:120px; font-size:13px; flex-shrink:0; }
+  .area-bar-track{ flex:1; height:10px; background: rgba(243,238,221,0.08); border-radius:6px; overflow:hidden; }
+  .area-bar-fill{ height:100%; border-radius:6px; }
+  .area-bar-row .val{ font-family:'IBM Plex Mono'; font-size:12px; width:52px; text-align:right; flex-shrink:0; color:rgba(243,238,221,0.6);}
+  .review-q{ background: var(--navy-2); border:1px solid var(--line-dark); border-radius: var(--radius); padding:18px 22px; margin-bottom:10px; }
+  .review-q .qtext{ font-family:'Fraunces'; font-size:15px; margin-bottom:10px; }
+  .review-opt{ padding:8px 12px; border-radius:3px; font-size:13.5px; margin-bottom:5px; border:1px solid transparent; }
+  .review-opt.correct{ background: rgba(91,165,123,0.14); border-color:#5BA57B; }
+  .review-opt.wrong{ background: rgba(178,58,46,0.14); border-color: var(--red); }
+  .review-q .explain{ margin-top:8px; font-size:13px; color: rgba(243,238,221,0.7); background:rgba(0,0,0,0.15); padding:9px 12px; border-radius:3px;}
+
+  /* ---------- Progress dashboard ---------- */
+  .stat-cards{ display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:36px;}
+  .stat-card{ background: var(--navy-2); border:1px solid var(--line-dark); border-radius:var(--radius); padding:18px 20px;}
+  .stat-card .num{ font-family:'Fraunces'; font-weight:700; font-size:28px; color:var(--amber); }
+  .stat-card .lab{ font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; color:rgba(243,238,221,0.55); margin-top:2px;}
+  .history-row{ display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line-dark); font-size:13.5px;}
+  .history-row:last-child{ border-bottom:none; }
+  .history-row .d{ color: rgba(243,238,221,0.55); font-family:'IBM Plex Mono'; font-size:12px;}
+  .empty-note{ color: rgba(243,238,221,0.5); font-size:14px; padding:20px 0; }
+
+  footer{ text-align:center; padding: 30px; font-size:12px; color: rgba(243,238,221,0.4); font-family:'IBM Plex Mono';}
+
+  @media (max-width: 640px){
+    .lesson-card{ padding:26px 22px; }
+    .quiz-block{ padding:20px 18px; }
+    .hero{ align-items:flex-start; }
+    .stamp{ margin-left:0; transform:rotate(0); }
+    .topbar{ padding:12px 16px; }
+    main{ padding: 26px 16px 70px; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand" onclick="navigate('home')">
+    <div class="mark">C</div>
+    <div class="word">Caderno <span>CEFET</span></div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link" id="navLeitura" onclick="navigate('leitura')">Leitura</button>
+    <button class="nav-link" id="navSimulado" onclick="navigate('simulado-intro')">Simulado</button>
+    <button class="nav-link" id="navProgress" onclick="navigate('progress')">Progresso</button>
+    <div class="countdown-chip mono" id="countdownChip">carregando...</div>
+  </div>
+</div>
+
+<main id="app"></main>
+
+<footer>Feito para acompanhar seus estudos rumo ao CEFET-MG 2027 — dados salvos automaticamente no seu progresso.</footer>
+
+<script>
+/* ============ DATA ============ */
+const SUBJECTS = [
+  {
+    id:'linguagem', name:'Linguagem', tag:'Português & Literatura · 15 questões na prova', accent:'#E3A335', accentInk:'#6B4A0E',
+    topics:[
+      {
+        id:'sujeito', title:'Frase, sujeito e classes de palavras', summary:'A base para entender qualquer questão de gramática.',
+        lesson:`
+          <p>Toda frase costuma ter duas partes: o <b>sujeito</b> (de quem se fala) e o <b>predicado</b> (o que se diz sobre ele). Exemplo: em <i>"O aluno estudou muito"</i>, o sujeito é "o aluno" e o predicado é "estudou muito".</p>
+          <h3>Tipos de sujeito</h3>
+          <ul>
+            <li><b>Simples:</b> tem só um núcleo. Ex: "O sol brilha."</li>
+            <li><b>Composto:</b> tem dois ou mais núcleos. Ex: "Maria e João viajaram."</li>
+            <li><b>Oculto (desinencial):</b> não aparece escrito, mas dá pra identificar pela terminação do verbo. Ex: "Estudamos ontem" (sujeito = nós).</li>
+            <li><b>Indeterminado:</b> não se sabe quem é. Ex: "Falaram de você na reunião."</li>
+            <li><b>Oração sem sujeito:</b> verbos que não têm sujeito nenhum, geralmente ligados a fenômenos da natureza. Ex: "Choveu ontem."</li>
+          </ul>
+          <div class="callout"><span class="lab">Dica de prova</span>Quando a questão pedir o "sujeito", primeiro ache o verbo, depois pergunte "quem pratica essa ação?". A resposta é o sujeito.</div>
+          <h3>Classes de palavras essenciais</h3>
+          <p><b>Substantivo</b> nomeia seres e coisas (casa, amor, Pedro). <b>Adjetivo</b> caracteriza o substantivo (casa <i>grande</i>). <b>Verbo</b> indica ação, estado ou fenômeno (correr, ser, chover). Saber reconhecer essas três já resolve boa parte das questões básicas de gramática.</p>
+        `,
+        questions:[
+          {q:"Em 'Chegamos cedo à escola', qual o tipo de sujeito?", opts:["Indeterminado","Oculto (desinencial)","Oração sem sujeito","Composto"], correct:1, exp:"O verbo está na 1ª pessoa do plural ('-amos'), o que já indica 'nós', mesmo sem o pronome escrito."},
+          {q:"Em 'Ana e Bruno chegaram juntos', o sujeito é:", opts:["Simples","Composto","Oculto","Indeterminado"], correct:1, exp:"Há dois núcleos (Ana e Bruno), o que caracteriza sujeito composto."},
+          {q:"'Há muitos alunos na sala' é um exemplo de:", opts:["Sujeito composto","Sujeito oculto","Oração sem sujeito","Sujeito indeterminado"], correct:2, exp:"O verbo 'haver' no sentido de existir não tem sujeito — é sempre oração sem sujeito."},
+          {q:"Qual classe de palavra caracteriza um substantivo, como em 'casa grande'?", opts:["Verbo","Advérbio","Adjetivo","Preposição"], correct:2, exp:"'Grande' caracteriza 'casa', função típica do adjetivo."}
+        ]
+      },
+      {
+        id:'figuras', title:'Figuras de linguagem', summary:'Reconhecer metáfora, comparação, personificação e outras.',
+        lesson:`
+          <p>Figuras de linguagem são recursos usados para dar mais expressividade a um texto, fugindo do sentido literal das palavras. Elas aparecem bastante em textos literários e em questões de interpretação.</p>
+          <h3>As mais cobradas</h3>
+          <ul>
+            <li><b>Metáfora:</b> compara duas coisas sem usar conectivo. Ex: "Seus olhos são estrelas."</li>
+            <li><b>Símile (comparação):</b> compara usando "como", "tal qual". Ex: "Seus olhos brilham como estrelas."</li>
+            <li><b>Personificação (prosopopeia):</b> dá características humanas a algo que não é humano. Ex: "O vento sussurrava segredos."</li>
+            <li><b>Hipérbole:</b> exagero proposital. Ex: "Já te disse mil vezes."</li>
+            <li><b>Antítese:</b> aproxima ideias opostas. Ex: "Foi um dia de luz e trevas."</li>
+            <li><b>Ironia:</b> diz o contrário do que se pensa, geralmente com tom crítico ou de humor.</li>
+          </ul>
+          <div class="callout"><span class="lab">Como diferenciar metáfora de símile</span>Se aparece uma palavra de ligação como "como", "tal qual" ou "feito", é símile. Se a comparação é direta, sem conectivo, é metáfora.</div>
+        `,
+        questions:[
+          {q:"'Seus olhos brilhavam como estrelas' é um exemplo de:", opts:["Metáfora","Antítese","Símile (comparação)","Metonímia"], correct:2, exp:"O conectivo 'como' torna a comparação explícita — isso é símile."},
+          {q:"'O tempo é um ladrão' é um exemplo de:", opts:["Metáfora","Símile","Hipérbole","Ironia"], correct:0, exp:"É uma comparação direta, sem conectivo — característica da metáfora."},
+          {q:"Atribuir a ação de 'sussurrar' ao vento é:", opts:["Hipérbole","Antítese","Personificação","Ironia"], correct:2, exp:"Dar uma ação humana (sussurrar) a algo não humano (o vento) é personificação."},
+          {q:"'Chorei rios de lágrimas' é um exemplo de:", opts:["Hipérbole","Símile","Antítese","Metonímia"], correct:0, exp:"É um exagero proposital para expressar intensidade — hipérbole."}
+        ]
+      },
+      {
+        id:'alienista', title:'Leitura obrigatória: "O Alienista"', summary:'A obra de Machado de Assis indicada para 2027.',
+        lesson:`
+          <p>Para 2027, a obra literária indicada pelo CEFET-MG é <b>"O Alienista"</b>, de Machado de Assis, um conto do livro <i>Papéis Avulsos</i>. É curto — dá pra ler em algumas horas — e vale muito a pena ler o texto original, mas aqui vai um resumo pra te situar.</p>
+          <h3>O enredo</h3>
+          <p>A história se passa na pequena cidade fictícia de <b>Itaguaí</b>. O médico <b>Simão Bacamarte</b> decide estudar a loucura de forma "científica" e cria a <b>Casa Verde</b>, um hospício para internar todas as pessoas que ele considera loucas. Só que os critérios de Bacamarte vão mudando ao longo da história — a certa altura, ele interna quase toda a cidade, depois muda de ideia e solta todo mundo, internando só a si mesmo no final.</p>
+          <h3>Os temas principais</h3>
+          <ul>
+            <li><b>Crítica à ciência e ao poder:</b> Machado satiriza cientistas que se acham donos da verdade e usam a "ciência" para controlar os outros.</li>
+            <li><b>O que é normal e o que é loucura:</b> a obra questiona se existe uma linha clara entre sanidade e loucura, ou se isso é definido por quem detém o poder.</li>
+            <li><b>Crítica social:</b> como personagens típico de Machado de Assis, há ironia sobre a sociedade, a política local e o comportamento humano.</li>
+          </ul>
+          <div class="callout"><span class="lab">Dica de estudo</span>Leia o conto original (é gratuito e fácil de achar) e depois volte aqui para revisar os temas. As questões costumam cobrar entendimento do enredo e da crítica que Machado faz, não decoreba de datas.</div>
+        `,
+        questions:[
+          {q:"Em qual cidade fictícia se passa 'O Alienista'?", opts:["Vila Rica","Itaguaí","Cataguases","Paraty"], correct:1, exp:"A história se passa em Itaguaí, cidade fictícia criada por Machado de Assis."},
+          {q:"Qual é a profissão do protagonista Simão Bacamarte?", opts:["Advogado","Padre","Médico","Prefeito"], correct:2, exp:"Bacamarte é médico e decide estudar a loucura de forma 'científica'."},
+          {q:"Como se chama o hospício criado por Bacamarte?", opts:["Casa Verde","Casa Grande","Hospital Central","Casa da Loucura"], correct:0, exp:"O hospício se chama Casa Verde, e é o centro da trama."},
+          {q:"Qual é o principal alvo de crítica de Machado de Assis na obra?", opts:["A Igreja Católica","O uso do poder em nome da ciência","A corrupção eleitoral","A escravidão"], correct:1, exp:"A obra satiriza como a autoridade científica pode ser usada para controlar e oprimir a sociedade."}
+        ]
+      }
+    ]
+  },
+  {
+    id:'matematica', name:'Matemática', tag:'15 questões na prova', accent:'#3E8E7E', accentInk:'#1F4A41',
+    topics:[
+      {
+        id:'fracoes', title:'Frações, porcentagem e proporção', summary:'A base de quase todo o resto da matemática da prova.',
+        lesson:`
+          <p>Uma <b>fração</b> representa uma parte de um todo. Em 3/4, o "4" (denominador) diz em quantas partes o todo foi dividido, e o "3" (numerador) diz quantas dessas partes você tem.</p>
+          <h3>Porcentagem</h3>
+          <p>Porcentagem é uma fração com denominador 100. "40%" significa 40/100, ou 0,4 em decimal. Para calcular 40% de um número, basta multiplicar o número por 0,4.</p>
+          <div class="callout"><span class="lab">Exemplo</span>40% de 250 = 0,4 × 250 = 100.</div>
+          <h3>Proporção</h3>
+          <p>Uma proporção é uma igualdade entre duas razões (frações), tipo x/3 = 4/6. Para resolver, usamos a <b>multiplicação cruzada</b>: multiplica-se o numerador de um lado pelo denominador do outro.</p>
+          <div class="callout"><span class="lab">Exemplo</span>x/3 = 4/6 → 6x = 3×4 → 6x = 12 → x = 2.</div>
+        `,
+        questions:[
+          {q:"Quanto é 40% de 250?", opts:["80","90","100","120"], correct:2, exp:"40% de 250 = 0,4 × 250 = 100."},
+          {q:"Se x/3 = 4/6, qual o valor de x?", opts:["1","2","3","4"], correct:1, exp:"Multiplicação cruzada: 6x = 12, logo x = 2."},
+          {q:"Qual a média aritmética de 2, 4, 6, 8 e 10?", opts:["5","6","7","8"], correct:1, exp:"Soma = 30, dividido por 5 termos = 6."},
+          {q:"25% equivale a qual fração?", opts:["1/2","1/3","1/4","1/5"], correct:2, exp:"25% = 25/100, que simplificado é 1/4."}
+        ]
+      },
+      {
+        id:'potencias', title:'Potências, raízes e números negativos', summary:'Regras essenciais de exponenciação.',
+        lesson:`
+          <p>Uma <b>potência</b> é uma multiplicação repetida: 2³ significa 2 × 2 × 2 = 8. O número de baixo é a <b>base</b> e o de cima é o <b>expoente</b>.</p>
+          <h3>Cuidado com o sinal negativo</h3>
+          <p>Quando a base é negativa, o resultado depende do expoente: se o expoente é <b>par</b>, o resultado é positivo; se é <b>ímpar</b>, o resultado é negativo. Exemplo: (-3)² = 9 (positivo), mas (-3)³ = -27 (negativo).</p>
+          <h3>Raiz quadrada</h3>
+          <p>A raiz quadrada de um número é o valor que, multiplicado por si mesmo, dá esse número. Ex: raiz de 25 é 5, porque 5 × 5 = 25.</p>
+          <div class="callout"><span class="lab">Ordem das operações</span>Resolva sempre: parênteses → potências e raízes → multiplicação e divisão → soma e subtração.</div>
+        `,
+        questions:[
+          {q:"Qual é o resultado de (-3)² - 2³?", opts:["1","-1","17","-17"], correct:0, exp:"(-3)² = 9 e 2³ = 8, logo 9 - 8 = 1."},
+          {q:"Quanto é (-2)³?", opts:["8","-8","6","-6"], correct:1, exp:"Expoente ímpar com base negativa dá resultado negativo: -2 × -2 × -2 = -8."},
+          {q:"Qual é a raiz quadrada de 81?", opts:["7","8","9","10"], correct:2, exp:"9 × 9 = 81, então a raiz quadrada de 81 é 9."},
+          {q:"Resolvendo 2 + 3 × 4, qual o resultado?", opts:["20","14","9","24"], correct:1, exp:"Multiplicação antes da soma: 3×4=12, depois 2+12=14."}
+        ]
+      },
+      {
+        id:'geometria', title:'Geometria plana: áreas e Pitágoras', summary:'Fórmulas essenciais para questões de figuras.',
+        lesson:`
+          <p>Algumas fórmulas de área aparecem com frequência na prova:</p>
+          <ul>
+            <li><b>Retângulo:</b> área = base × altura</li>
+            <li><b>Quadrado:</b> área = lado × lado</li>
+            <li><b>Triângulo:</b> área = (base × altura) / 2</li>
+          </ul>
+          <h3>Teorema de Pitágoras</h3>
+          <p>Vale só para <b>triângulos retângulos</b> (que têm um ângulo de 90°). Ele relaciona os três lados: os dois <b>catetos</b> (lados menores, que formam o ângulo reto) e a <b>hipotenusa</b> (o lado maior, oposto ao ângulo reto).</p>
+          <div class="callout"><span class="lab">Fórmula</span>cateto² + cateto² = hipotenusa² &nbsp;&nbsp;(ou a² + b² = c²)</div>
+          <p>Exemplo clássico: catetos 3 e 4 → 3² + 4² = 9 + 16 = 25 → hipotenusa = raiz de 25 = 5.</p>
+        `,
+        questions:[
+          {q:"Qual a área de um triângulo com base 10 cm e altura 6 cm?", opts:["60 cm²","30 cm²","16 cm²","36 cm²"], correct:1, exp:"Área = (base × altura) / 2 = (10 × 6) / 2 = 30 cm²."},
+          {q:"Em um triângulo retângulo com catetos 3 e 4, qual a hipotenusa?", opts:["5","6","7","25"], correct:0, exp:"3² + 4² = 25, e a raiz de 25 é 5."},
+          {q:"Qual a área de um quadrado de lado 7 cm?", opts:["14 cm²","28 cm²","49 cm²","21 cm²"], correct:2, exp:"Área do quadrado = lado × lado = 7 × 7 = 49 cm²."},
+          {q:"O Teorema de Pitágoras se aplica a que tipo de triângulo?", opts:["Qualquer triângulo","Só ao equilátero","Só ao retângulo","Só ao isósceles"], correct:2, exp:"O teorema só vale para triângulos retângulos, que têm um ângulo de 90°."}
+        ]
+      }
+    ]
+  },
+  {
+    id:'ciencias', name:'Ciências da Natureza', tag:'8 questões na prova', accent:'#6B8F71', accentInk:'#33452F',
+    topics:[
+      {
+        id:'celula', title:'Célula e corpo humano', summary:'O básico de citologia que cai na prova.',
+        lesson:`
+          <p>Todo ser vivo é formado por <b>células</b>, as unidades básicas da vida. No corpo humano, existem células especializadas para diferentes funções.</p>
+          <ul>
+            <li><b>Neurônio:</b> célula do sistema nervoso, especializada em receber e transmitir impulsos elétricos — é assim que o cérebro se comunica com o corpo.</li>
+            <li><b>Hemácia:</b> célula do sangue responsável por transportar oxigênio pelo corpo.</li>
+            <li><b>Leucócito:</b> célula de defesa do corpo, combate infecções.</li>
+          </ul>
+          <div class="callout"><span class="lab">Dica</span>Associe cada célula à sua função principal: neurônio → comunicação nervosa; hemácia → transporte de oxigênio; leucócito → defesa.</div>
+        `,
+        questions:[
+          {q:"A célula responsável por transmitir impulsos nervosos é:", opts:["Neurônio","Hemácia","Leucócito","Osteócito"], correct:0, exp:"O neurônio é especializado em receber e transmitir impulsos nervosos."},
+          {q:"Qual célula do sangue transporta oxigênio?", opts:["Leucócito","Hemácia","Plaqueta","Neurônio"], correct:1, exp:"A hemácia carrega oxigênio pelo corpo através da hemoglobina."},
+          {q:"Qual célula é responsável pela defesa do organismo?", opts:["Hemácia","Neurônio","Leucócito","Osteócito"], correct:2, exp:"O leucócito (glóbulo branco) combate infecções e agentes invasores."}
+        ]
+      },
+      {
+        id:'estados', title:'Estados físicos e reações químicas', summary:'Diferenciar mudança física de mudança química.',
+        lesson:`
+          <p>A matéria pode existir em três estados principais: <b>sólido</b>, <b>líquido</b> e <b>gasoso</b>. Mudar de um estado para outro (como derreter gelo) é uma <b>mudança física</b>: a substância continua sendo a mesma, só muda de forma.</p>
+          <p>Já uma <b>reação química</b> forma uma <b>substância nova</b>, diferente da original. Exemplos: queimar madeira (vira cinza e gás), o ferro enferrujando, ou a digestão dos alimentos.</p>
+          <div class="callout"><span class="lab">Como diferenciar</span>Pergunte: "no final, ainda é a mesma substância, só com outra forma?" Se sim, é mudança física. Se surgiu algo quimicamente diferente, é reação química.</div>
+        `,
+        questions:[
+          {q:"Qual dessas é uma mudança de estado físico (não uma reação química)?", opts:["Enferrujamento do ferro","Combustão da madeira","Fusão do gelo","Digestão do alimento"], correct:2, exp:"A fusão do gelo é apenas mudança de estado, sem formar substância nova."},
+          {q:"Queimar madeira é um exemplo de:", opts:["Mudança física","Reação química","Sublimação","Condensação"], correct:1, exp:"A queima transforma a madeira em cinzas e gases — substâncias novas — logo é reação química."},
+          {q:"A passagem de líquido para gasoso é chamada de:", opts:["Fusão","Solidificação","Vaporização","Sublimação"], correct:2, exp:"Vaporização é a passagem do estado líquido para o gasoso."}
+        ]
+      },
+      {
+        id:'atomo', title:'Estrutura básica do átomo', summary:'Prótons, nêutrons e elétrons.',
+        lesson:`
+          <p>O átomo é formado por duas regiões principais: o <b>núcleo</b>, no centro, e a <b>eletrosfera</b>, ao redor dele.</p>
+          <ul>
+            <li><b>Prótons:</b> ficam no núcleo, têm carga positiva.</li>
+            <li><b>Nêutrons:</b> ficam no núcleo, não têm carga.</li>
+            <li><b>Elétrons:</b> ficam na eletrosfera, girando ao redor do núcleo, têm carga negativa.</li>
+          </ul>
+          <div class="callout"><span class="lab">Lembre</span>Núcleo = prótons + nêutrons. Eletrosfera = elétrons. Em um átomo neutro, o número de prótons é igual ao de elétrons.</div>
+        `,
+        questions:[
+          {q:"O núcleo do átomo é formado por quais partículas?", opts:["Prótons e elétrons","Prótons e nêutrons","Elétrons e nêutrons","Apenas prótons"], correct:1, exp:"O núcleo é formado por prótons e nêutrons; os elétrons ficam na eletrosfera."},
+          {q:"Qual partícula tem carga negativa?", opts:["Próton","Nêutron","Elétron","Nenhuma"], correct:2, exp:"O elétron tem carga negativa e orbita o núcleo."},
+          {q:"Em um átomo neutro, o número de prótons é igual ao número de:", opts:["Nêutrons","Elétrons","Isótopos","Moléculas"], correct:1, exp:"Para o átomo ser eletricamente neutro, prótons (+) e elétrons (-) precisam se equilibrar em quantidade."}
+        ]
+      }
+    ]
+  },
+  {
+    id:'historia', name:'História', tag:'6 questões na prova', accent:'#9C6B30', accentInk:'#4A3113',
+    topics:[
+      {
+        id:'colonia', title:'Brasil Colônia e a Inconfidência Mineira', summary:'Dos primeiros séculos até o movimento separatista de 1789.',
+        lesson:`
+          <p>Antes mesmo de o Brasil ser oficialmente encontrado pelos portugueses em 1500, Portugal e Espanha já haviam dividido as terras do "Novo Mundo" entre si pelo <b>Tratado de Tordesilhas</b> (1494).</p>
+          <p>Durante o período colonial, o Brasil viveu ciclos econômicos importantes, como o <b>ciclo do açúcar</b> (nordeste) e depois o <b>ciclo do ouro</b> (Minas Gerais, século XVIII), que trouxe riqueza — mas também impostos pesados cobrados por Portugal.</p>
+          <h3>A Inconfidência Mineira (1789)</h3>
+          <p>Insatisfeitos com os altos impostos cobrados pela Coroa Portuguesa (como a "derrama"), um grupo de mineiros planejou um movimento separatista para libertar Minas Gerais do domínio português. O plano foi descoberto antes de acontecer, e seu principal líder, <b>Joaquim José da Silva Xavier — o Tiradentes</b> — foi enforcado em 1792. Hoje ele é lembrado como um símbolo da luta pela independência, e seu enforcamento é celebrado no feriado de 21 de abril.</p>
+        `,
+        questions:[
+          {q:"Qual tratado dividiu as terras do Novo Mundo entre Portugal e Espanha, em 1494?", opts:["Tratado de Madri","Tratado de Versalhes","Tratado de Tordesilhas","Tratado de Utrecht"], correct:2, exp:"O Tratado de Tordesilhas foi assinado antes mesmo do descobrimento oficial do Brasil."},
+          {q:"Quem foi o principal líder da Inconfidência Mineira?", opts:["Tiradentes","Frei Caneca","Zumbi dos Palmares","Duque de Caxias"], correct:0, exp:"Tiradentes liderou o movimento e foi enforcado em 1792."},
+          {q:"O que motivou principalmente a Inconfidência Mineira?", opts:["A escravidão","Os altos impostos cobrados por Portugal","A chegada da família real","A Guerra do Paraguai"], correct:1, exp:"A insatisfação com impostos como a 'derrama' foi o principal estopim do movimento."}
+        ]
+      },
+      {
+        id:'republica', title:'Abolição da escravidão e Proclamação da República', summary:'O fim do Império e o início da era republicana.',
+        lesson:`
+          <p>Em <b>13 de maio de 1888</b>, a Princesa Isabel assinou a <b>Lei Áurea</b>, que aboliu formalmente a escravidão no Brasil — o último país das Américas a fazer isso. Antes dela, outras leis já vinham reduzindo gradualmente a escravidão, como a <b>Lei do Ventre Livre</b> (1871) e a <b>Lei dos Sexagenários</b> (1885).</p>
+          <p>Pouco mais de um ano depois, em <b>15 de novembro de 1889</b>, um golpe militar liderado pelo Marechal <b>Deodoro da Fonseca</b> derrubou o Imperador Dom Pedro II e proclamou a <b>República</b>, encerrando o período monárquico no Brasil.</p>
+          <div class="callout"><span class="lab">Ordem para lembrar</span>1888 → Abolição (Lei Áurea) &nbsp;·&nbsp; 1889 → Proclamação da República. Um ano depois do outro.</div>
+        `,
+        questions:[
+          {q:"A Proclamação da República no Brasil ocorreu em:", opts:["1822","1888","1889","1930"], correct:2, exp:"A República foi proclamada em 15 de novembro de 1889."},
+          {q:"A lei que aboliu a escravidão em 1888 é conhecida como:", opts:["Lei Áurea","Lei do Ventre Livre","Lei dos Sexagenários","Lei Eusébio de Queirós"], correct:0, exp:"A Lei Áurea, assinada pela Princesa Isabel, aboliu formalmente a escravidão."},
+          {q:"Quem liderou o golpe que proclamou a República?", opts:["Dom Pedro II","Marechal Deodoro da Fonseca","Tiradentes","Getúlio Vargas"], correct:1, exp:"Deodoro da Fonseca liderou o movimento militar que derrubou a monarquia."}
+        ]
+      }
+    ]
+  },
+  {
+    id:'geografia', name:'Geografia', tag:'6 questões na prova', accent:'#4C7A96', accentInk:'#233A48',
+    topics:[
+      {
+        id:'mg', title:'Minas Gerais: relevo e rios', summary:'A geografia do seu próprio estado — sempre cai algo sobre isso.',
+        lesson:`
+          <p>Minas Gerais é um estado marcado por relevo montanhoso, com serras importantes como a <b>Serra do Espinhaço</b> e a <b>Serra da Canastra</b>.</p>
+          <h3>Rio São Francisco</h3>
+          <p>Nasce na Serra da Canastra (MG) e é apelidado de <b>"Velho Chico"</b>. É um dos rios mais importantes do país, conhecido como <b>"Rio da Integração Nacional"</b> porque atravessa vários estados do Nordeste, sendo fundamental para o abastecimento de água em regiões semiáridas.</p>
+          <div class="callout"><span class="lab">Contexto</span>Vale lembrar que o CEFET-MG tem campi espalhados por várias regiões do estado — Belo Horizonte, Araxá, Contagem, Curvelo, Divinópolis, Leopoldina, Nepomuceno, Timóteo e Varginha — então questões de geografia de MG são bem prováveis.</div>
+        `,
+        questions:[
+          {q:"Qual rio nasce em MG e é conhecido como 'Rio da Integração Nacional'?", opts:["Rio Doce","Rio São Francisco","Rio das Velhas","Rio Paranaíba"], correct:1, exp:"O Rio São Francisco nasce na Serra da Canastra e é apelidado de 'Velho Chico'."},
+          {q:"Em qual serra nasce o Rio São Francisco?", opts:["Serra do Mar","Serra da Canastra","Serra da Mantiqueira","Serra Geral"], correct:1, exp:"O rio nasce na Serra da Canastra, no oeste de Minas Gerais."},
+          {q:"O Rio São Francisco é importante principalmente porque:", opts:["Só banha Minas Gerais","Atravessa vários estados do Nordeste e abastece regiões semiáridas","Não tem uso econômico","Fica apenas no litoral"], correct:1, exp:"Por isso é chamado de 'Rio da Integração Nacional' — conecta e abastece diferentes regiões."}
+        ]
+      },
+      {
+        id:'cartografia', title:'Cartografia básica e clima do Brasil', summary:'Ler mapas e entender os principais climas.',
+        lesson:`
+          <p>Toda questão com mapa costuma exigir noções básicas de cartografia:</p>
+          <ul>
+            <li><b>Escala:</b> mostra a relação entre a distância no mapa e a distância real. Uma escala 1:100.000 significa que 1 cm no mapa equivale a 100.000 cm (1 km) na realidade.</li>
+            <li><b>Legenda:</b> explica o que cada símbolo ou cor do mapa representa.</li>
+            <li><b>Coordenadas geográficas:</b> latitude (linhas horizontais, distância da Linha do Equador) e longitude (linhas verticais, distância do Meridiano de Greenwich) localizam qualquer ponto no planeta.</li>
+          </ul>
+          <h3>Clima no Brasil</h3>
+          <p>O Brasil é um país tropical, mas tem climas variados: <b>equatorial</b> (Amazônia, quente e muito úmido), <b>tropical</b> (maior parte do país, com estações seca e chuvosa bem definidas) e <b>semiárido</b> (interior do Nordeste, pouca chuva).</p>
+        `,
+        questions:[
+          {q:"Em um mapa de escala 1:100.000, quantos km reais equivalem a 1 cm no mapa?", opts:["1 km","10 km","100 km","0,1 km"], correct:0, exp:"1:100.000 significa que 1 cm no mapa = 100.000 cm reais = 1 km."},
+          {q:"O que a legenda de um mapa explica?", opts:["A escala numérica","O que cada símbolo ou cor representa","A latitude exata","O fuso horário"], correct:1, exp:"A legenda é o 'dicionário' visual do mapa, explicando os símbolos usados."},
+          {q:"Qual clima predomina na região amazônica?", opts:["Semiárido","Equatorial","Temperado","Polar"], correct:1, exp:"A Amazônia tem clima equatorial: quente e muito úmido, com chuvas o ano todo."}
+        ]
+      }
+    ]
+  }
+];
+
+/* ============ EXTRA QUESTIONS (feed the simulado pool) ============ */
+const EXTRA_QUESTIONS = {
+  linguagem: [
+    {q:"Em 'Estude mais para a prova!', o verbo está no modo:", opts:["Indicativo","Subjuntivo","Imperativo","Infinitivo"], correct:2, exp:"É uma ordem/conselho direto — característica do modo imperativo."},
+    {q:"Em 'Ele comeu dois pratos de comida', a expressão usa qual figura de linguagem?", opts:["Metáfora","Metonímia","Hipérbole","Ironia"], correct:1, exp:"Usa-se o recipiente ('prato') no lugar do conteúdo ('comida') — isso é metonímia."},
+    {q:"'Os alunos, motivados pelo professor, ___ a prova com afinco.' Complete corretamente:", opts:["fez","fizeram","faz","fazem-se"], correct:1, exp:"O sujeito 'os alunos' é plural, então o verbo concorda no plural: 'fizeram'."},
+    {q:"Na frase 'Ele correu rapidamente', o advérbio 'rapidamente' modifica:", opts:["O substantivo","O verbo","O sujeito","O artigo"], correct:1, exp:"Advérbios indicam circunstância (modo, tempo, lugar) e geralmente modificam o verbo."},
+    {q:"Na expressão 'Meu coração está partido', o sentido da palavra 'partido' é:", opts:["Denotativo (literal)","Conotativo (figurado)","Técnico","Ambíguo sem solução"], correct:1, exp:"O coração não quebra de verdade — é um sentido figurado (conotativo) para tristeza."},
+    {q:"Qual das opções é um sinônimo de 'efêmero'?", opts:["Duradouro","Passageiro","Eterno","Constante"], correct:1, exp:"'Efêmero' significa algo que dura pouco tempo, ou seja, passageiro."}
+  ],
+  matematica: [
+    {q:"Se 2x + 3 = 11, qual o valor de x?", opts:["3","4","5","6"], correct:1, exp:"2x = 11 - 3 = 8, logo x = 8/2 = 4."},
+    {q:"Se 5 lápis custam R$ 10, quanto custam 8 lápis (mesmo preço unitário)?", opts:["R$ 14","R$ 16","R$ 18","R$ 20"], correct:1, exp:"Cada lápis custa R$ 2 (10÷5). 8 lápis = 8 × 2 = R$ 16."},
+    {q:"Quantos metros há em 2,5 km?", opts:["25 m","250 m","2.500 m","25.000 m"], correct:2, exp:"1 km = 1.000 m, então 2,5 km = 2.500 m."},
+    {q:"Qual o perímetro de um quadrado de lado 6 cm?", opts:["12 cm","18 cm","24 cm","36 cm"], correct:2, exp:"Perímetro do quadrado = 4 × lado = 4 × 6 = 24 cm."},
+    {q:"Qual o menor múltiplo comum (MMC) entre 4 e 6?", opts:["10","12","18","24"], correct:1, exp:"Múltiplos de 4: 4,8,12... Múltiplos de 6: 6,12... O menor comum é 12."}
+  ],
+  ciencias: [
+    {q:"Qual etapa do ciclo da água corresponde à transformação do vapor em gotículas que formam nuvens?", opts:["Evaporação","Condensação","Precipitação","Infiltração"], correct:1, exp:"Condensação é a passagem do vapor de água para o estado líquido, formando as nuvens."},
+    {q:"Qual órgão do sistema digestório produz o suco gástrico?", opts:["Fígado","Estômago","Pâncreas","Intestino"], correct:1, exp:"O estômago produz o suco gástrico, que ajuda a digerir os alimentos."},
+    {q:"Água e óleo, quando misturados, formam uma mistura:", opts:["Homogênea","Heterogênea","Composta","Pura"], correct:1, exp:"Como não se misturam completamente (dá pra ver as fases separadas), é uma mistura heterogênea."}
+  ],
+  historia: [
+    {q:"Quem comandou a expedição que chegou ao Brasil em 1500?", opts:["Pedro Álvares Cabral","Vasco da Gama","Cristóvão Colombo","Fernão de Magalhães"], correct:0, exp:"Pedro Álvares Cabral liderou a expedição portuguesa que chegou ao território em 1500."},
+    {q:"O 'ciclo do ouro' no Brasil colonial teve seu auge principalmente em qual região e século?", opts:["Nordeste, século XVI","Minas Gerais, século XVIII","Sul, século XIX","Amazônia, século XVII"], correct:1, exp:"O ouro foi encontrado em Minas Gerais e teve seu auge de exploração no século XVIII."},
+    {q:"O movimento que colocou Getúlio Vargas no poder em 1930 ficou conhecido como:", opts:["Revolução de 1930","Inconfidência Mineira","Proclamação da República","Revolta da Vacina"], correct:0, exp:"A Revolução de 1930 encerrou a chamada República Velha e levou Vargas ao poder."}
+  ],
+  geografia: [
+    {q:"Qual linha imaginária divide a Terra em Hemisfério Norte e Hemisfério Sul?", opts:["Trópico de Câncer","Linha do Equador","Meridiano de Greenwich","Trópico de Capricórnio"], correct:1, exp:"A Linha do Equador é a referência de latitude 0°, dividindo o planeta em dois hemisférios."},
+    {q:"Qual bioma é predominante na maior parte do território de Minas Gerais?", opts:["Amazônia","Cerrado","Pampa","Caatinga"], correct:1, exp:"O Cerrado ocupa a maior parte do estado, embora MG também tenha áreas de Mata Atlântica."},
+    {q:"Qual meridiano é a referência para o fuso horário 0 (GMT)?", opts:["Meridiano de Greenwich","Trópico de Câncer","Linha do Equador","Meridiano de Tordesilhas"], correct:0, exp:"O Meridiano de Greenwich, na Inglaterra, é o marco zero da contagem de fusos horários."}
+  ]
+};
+
+// Peso oficial de questões por área na prova do CEFET-MG
+const EXAM_WEIGHTS = { linguagem:15, matematica:15, ciencias:8, historia:6, geografia:6 };
+
+function subjectPool(subjectId){
+  const s = SUBJECTS.find(x=>x.id===subjectId);
+  const fromTopics = s.topics.flatMap(t=>t.questions);
+  const extra = EXTRA_QUESTIONS[subjectId] || [];
+  return [...fromTopics, ...extra];
+}
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+/* ============ STATE ============ */
+let state = { view:'home', subjectId:null, topicId:null };
+let progress = {}; // { topicId: {done:true, score:n, total:n} }
+let simuladoHistory = []; // [{date, score, total, byArea:{subjectId:{correct,total}}}]
+let exam = null; // { questions:[{...q, subjectId}], answers:{idx:optIdx}, secondsLeft, timerId }
+
+async function loadSimuladoHistory(){
+  try{
+    const res = await window.storage.get('cefet-simulados', false);
+    if(res && res.value) simuladoHistory = JSON.parse(res.value);
+  }catch(e){ simuladoHistory = []; }
+}
+async function saveSimuladoHistory(){
+  try{ await window.storage.set('cefet-simulados', JSON.stringify(simuladoHistory), false); }
+  catch(e){ console.error('Falha ao salvar histórico de simulados', e); }
+}
+
+async function loadProgress(){
+  try{
+    const res = await window.storage.get('cefet-progress', false);
+    if(res && res.value) progress = JSON.parse(res.value);
+  }catch(e){ progress = {}; }
+  render();
+}
+async function saveProgress(){
+  try{ await window.storage.set('cefet-progress', JSON.stringify(progress), false); }
+  catch(e){ console.error('Falha ao salvar progresso', e); }
+}
+
+function navigate(view, subjectId=null, topicId=null){
+  state = { view, subjectId, topicId };
+  window.scrollTo({top:0, behavior:'smooth'});
+  render();
+}
+
+function allTopics(){ return SUBJECTS.flatMap(s=>s.topics.map(t=>({...t, subjectId:s.id}))); }
+
+function updateCountdown(){
+  const target = new Date(2026,10,29,14,0,0);
+  const now = new Date();
+  const diff = Math.ceil((target-now)/(1000*60*60*24));
+  const chip = document.getElementById('countdownChip');
+  if(diff > 0){ chip.innerHTML = `<b>${diff}</b> dias até a prova · 29/nov`; }
+  else if(diff === 0){ chip.innerHTML = `<b>É hoje!</b> Boa prova.`; }
+  else{ chip.innerHTML = `Prova realizada`; }
+}
+
+/* ============ RENDER ============ */
+function render(){
+  updateCountdown();
+  const app = document.getElementById('app');
+  document.getElementById('navLeitura').classList.toggle('active', state.view==='leitura');
+  document.getElementById('navSimulado').classList.toggle('active', state.view.startsWith('simulado'));
+  document.getElementById('navProgress').classList.toggle('active', state.view==='progress');
+
+  if(state.view==='home') app.innerHTML = renderHome();
+  else if(state.view==='subject') app.innerHTML = renderSubject(state.subjectId);
+  else if(state.view==='topic') app.innerHTML = renderTopic(state.subjectId, state.topicId);
+  else if(state.view==='leitura') app.innerHTML = renderLeitura();
+  else if(state.view==='simulado-intro') app.innerHTML = renderSimuladoIntro();
+  else if(state.view==='simulado-active') { app.innerHTML = renderSimuladoActive(); attachExamHandlers(); }
+  else if(state.view==='simulado-review') app.innerHTML = renderSimuladoReview();
+  else if(state.view==='progress') app.innerHTML = renderProgress();
+
+  if(state.view==='topic') attachQuizHandlers();
+}
+
+function renderHome(){
+  const total = allTopics().length;
+  const done = allTopics().filter(t=>progress[t.id]?.done).length;
+  const target = new Date(2026,10,29);
+  const now = new Date();
+  const diff = Math.max(0, Math.ceil((target-now)/(1000*60*60*24)));
+
+  const cards = SUBJECTS.map(s=>{
+    const doneCount = s.topics.filter(t=>progress[t.id]?.done).length;
+    const bubbles = s.topics.map(t=>`<div class="bubble ${progress[t.id]?.done?'filled':''}"></div>`).join('');
+    return `
+      <button class="subject-card" style="--accent:${s.accent}" onclick="navigate('subject','${s.id}')">
+        <h3>${s.name}</h3>
+        <div class="tag">${s.tag}</div>
+        <div class="bubbles">${bubbles}</div>
+        <div class="pct">${doneCount}/${s.topics.length} tópicos concluídos</div>
+      </button>`;
+  }).join('');
+
+  return `
+    <div class="hero">
+      <div>
+        <h1>Seu caderno de estudos para o CEFET-MG</h1>
+        <p>Aulas do zero e exercícios organizados pelas 5 áreas da prova do Ensino Técnico Integrado. Vá no seu ritmo — seu progresso fica salvo automaticamente.</p>
+      </div>
+      <div class="stamp">
+        <div class="n">${diff}</div>
+        <div class="l">dias p/ a prova</div>
+      </div>
+    </div>
+
+    <div class="info-strip">
+      <div class="cell"><div class="num">50</div><div class="lab">questões</div></div>
+      <div class="cell"><div class="num">3h</div><div class="lab">de duração</div></div>
+      <div class="cell"><div class="num">14h</div><div class="lab">início da prova</div></div>
+      <div class="cell"><div class="num">${done}/${total}</div><div class="lab">tópicos concluídos</div></div>
+    </div>
+
+    <div class="section-label">Áreas da prova</div>
+    <div class="grid">${cards}</div>
+  `;
+}
+
+function renderSubject(subjectId){
+  const s = SUBJECTS.find(x=>x.id===subjectId);
+  const rows = s.topics.map((t,i)=>{
+    const p = progress[t.id];
+    return `
+      <div class="topic-row" style="--accent:${s.accent}">
+        <div class="idx mono">0${i+1}</div>
+        <div class="body">
+          <h4>${t.title}</h4>
+          <p>${t.summary}${p?.done ? ` · <span style="color:${s.accent}">acerto ${p.score}/${p.total}</span>` : ''}</p>
+        </div>
+        <div class="status">
+          <button class="btn ${p?.done?'ghost':''}" onclick="navigate('topic','${s.id}','${t.id}')">${p?.done ? 'Revisar' : 'Começar'}</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="crumbs"><button onclick="navigate('home')">Início</button> / ${s.name}</div>
+    <div class="subj-header">
+      <div class="dot" style="background:${s.accent}"></div>
+      <h1>${s.name}</h1>
+    </div>
+    ${rows}
+  `;
+}
+
+function renderTopic(subjectId, topicId){
+  const s = SUBJECTS.find(x=>x.id===subjectId);
+  const t = s.topics.find(x=>x.id===topicId);
+  currentQuizQuestions = t.questions;
+  const qhtml = t.questions.map((q,i)=>`
+    <div class="question" data-qi="${i}">
+      <div class="qnum mono">Questão ${String(i+1).padStart(2,'0')}</div>
+      <div class="qtext">${q.q}</div>
+      <div class="write-row">
+        <input type="text" class="write-input" data-qi="${i}" placeholder="Digite sua resposta...">
+        <button class="btn write-submit" data-qi="${i}">Responder</button>
+      </div>
+      <div class="write-feedback" style="display:none"></div>
+      <div class="explain" style="display:none">${q.exp}</div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="crumbs"><button onclick="navigate('home')">Início</button> / <button onclick="navigate('subject','${s.id}')">${s.name}</button> / ${t.title}</div>
+
+    <div class="lesson-card" style="--accent:${s.accent}; --accent-ink:${s.accentInk}">
+      <span class="kicker">${s.name} · Aula</span>
+      <h1>${t.title}</h1>
+      ${t.lesson}
+    </div>
+
+    <div class="quiz-block" style="--accent:${s.accent}">
+      <span class="qlabel">Responda com suas palavras — sem alternativas, só escrevendo</span>
+      ${qhtml}
+      <div class="quiz-footer">
+        <span class="progress-text mono" id="quizProgress">0/${t.questions.length} respondidas</span>
+        <button class="btn" id="finishBtn" disabled onclick="finishTopic('${s.id}','${t.id}')">Concluir tópico</button>
+      </div>
+    </div>
+  `;
+}
+
+function normalizeStr(s){
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+}
+function checkAnswer(input, correctText){
+  const ni = normalizeStr(input), nc = normalizeStr(correctText);
+  if(!ni) return false;
+  if(ni === nc) return true;
+  if(nc.length > 2 && (ni.includes(nc) || nc.includes(ni))) return true;
+  return false;
+}
+
+function submitWrittenAnswer(qi){
+  const q = currentQuizQuestions[qi];
+  const input = document.querySelector(`.write-input[data-qi="${qi}"]`);
+  const btn = document.querySelector(`.write-submit[data-qi="${qi}"]`);
+  if(input.disabled) return;
+  const correctText = q.opts[q.correct];
+  const isCorrect = checkAnswer(input.value, correctText);
+  const qEl = document.querySelector(`.question[data-qi="${qi}"]`);
+  const fb = qEl.querySelector('.write-feedback');
+  fb.style.display = 'block';
+  fb.className = 'write-feedback ' + (isCorrect ? 'correct' : 'wrong');
+  fb.textContent = isCorrect ? `Certo! Resposta: ${correctText}` : `Não foi dessa vez. Resposta correta: ${correctText}`;
+  qEl.querySelector('.explain').style.display = 'block';
+  qEl.dataset.answered = isCorrect ? 'correct' : 'wrong';
+  input.disabled = true;
+  btn.disabled = true;
+  updateQuizProgress();
+}
+
+let currentQuizQuestions = [];
+
+function attachQuizHandlers(){
+  document.querySelectorAll('.write-submit').forEach(btn=>{
+    btn.addEventListener('click', ()=> submitWrittenAnswer(parseInt(btn.dataset.qi)));
+  });
+  document.querySelectorAll('.write-input').forEach(input=>{
+    input.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter'){ e.preventDefault(); submitWrittenAnswer(parseInt(input.dataset.qi)); }
+    });
+  });
+}
 
 function updateQuizProgress(){
   const questions = document.querySelectorAll('.question');
@@ -648,7 +1458,247 @@ function finishTopic(subjectId, topicId){
   navigate('subject', subjectId);
 }
 
+/* ============ LEITURA (material completo por matéria) ============ */
+function renderLeitura(){
+  const activeId = state.leituraSubject || SUBJECTS[0].id;
+  const s = SUBJECTS.find(x=>x.id===activeId);
+  const tabs = SUBJECTS.map(sub=>`
+    <button class="leitura-tab ${sub.id===activeId?'active':''}" style="--accent-tab:${sub.accent}" onclick="switchLeitura('${sub.id}')">
+      <span class="dot" style="background:${sub.accent}"></span>${sub.name}
+    </button>`).join('');
+
+  const body = s.topics.map(t=>`
+    <div class="read-topic-title" style="color:${s.accent}">${t.title}</div>
+    <div class="read-topic-sub">${t.summary}</div>
+    ${t.lesson}
+    <hr class="divider">
+  `).join('');
+
+  return `
+    <div class="crumbs"><button onclick="navigate('home')">Início</button> / Leitura</div>
+    <div class="hero" style="margin-bottom:26px;">
+      <div>
+        <h1>Material de leitura — matéria da prova</h1>
+        <p>Todo o conteúdo das aulas reunido em formato de texto corrido, por área, para você ler e revisar sem precisar responder nada.</p>
+      </div>
+    </div>
+    <div class="leitura-tabs">${tabs}</div>
+    <div class="lesson-card" style="--accent:${s.accent}; --accent-ink:${s.accentInk}">
+      ${body}
+    </div>
+  `;
+}
+function switchLeitura(subjectId){
+  state.leituraSubject = subjectId;
+  render();
+}
+
+/* ============ SIMULADO ============ */
+function renderSimuladoIntro(){
+  const chips = SUBJECTS.map(s=>`
+    <div class="chip"><span class="dot" style="background:${s.accent}"></span>${s.name} · ${EXAM_WEIGHTS[s.id]} questões</div>
+  `).join('');
+  const lastRuns = simuladoHistory.slice(-3).reverse().map(r=>`
+    <div class="history-row"><span>${new Date(r.date).toLocaleDateString('pt-BR')}</span><span class="d">${r.score}/${r.total} acertos</span></div>
+  `).join('') || `<p class="empty-note">Você ainda não fez nenhum simulado.</p>`;
+
+  return `
+    <div class="crumbs"><button onclick="navigate('home')">Início</button> / Simulado</div>
+    <div class="hero">
+      <div>
+        <h1>Simulado no formato oficial</h1>
+        <p>50 questões, 3 horas, na mesma proporção de área da prova real do CEFET-MG. As respostas só são reveladas no final — exatamente como no dia da prova.</p>
+      </div>
+    </div>
+    <div class="exam-breakdown">${chips}</div>
+    <button class="btn" style="padding:13px 26px; font-size:14px;" onclick="startSimulado()">Iniciar simulado</button>
+    <div class="section-label" style="margin-top:44px;">Últimos simulados</div>
+    <div class="lesson-card" style="padding:6px 20px;">${lastRuns}</div>
+  `;
+}
+
+function startSimulado(){
+  const questions = [];
+  SUBJECTS.forEach(s=>{
+    const pool = shuffle(subjectPool(s.id));
+    const chosen = pool.slice(0, EXAM_WEIGHTS[s.id]);
+    chosen.forEach(q=> questions.push({...q, subjectId:s.id}));
+  });
+  exam = { questions, answers:{}, secondsLeft: 3*60*60 };
+  navigate('simulado-active');
+  exam.timerId = setInterval(()=>{
+    exam.secondsLeft--;
+    const clockEl = document.getElementById('examClock');
+    if(clockEl) clockEl.textContent = formatClock(exam.secondsLeft);
+    if(exam.secondsLeft<=0){ clearInterval(exam.timerId); finalizeSimulado(); }
+  }, 1000);
+}
+
+function formatClock(sec){
+  const h = String(Math.floor(sec/3600)).padStart(2,'0');
+  const m = String(Math.floor((sec%3600)/60)).padStart(2,'0');
+  const s = String(sec%60).padStart(2,'0');
+  return `${h}:${m}:${s}`;
+}
+
+function renderSimuladoActive(){
+  let lastArea = null;
+  const rows = exam.questions.map((q,i)=>{
+    const s = SUBJECTS.find(x=>x.id===q.subjectId);
+    let header = '';
+    if(q.subjectId !== lastArea){ header = `<div class="exam-area-title" style="color:${s.accent}">${s.name}</div>`; lastArea = q.subjectId; }
+    const opts = q.opts.map((o,oi)=>`
+      <button class="exam-opt ${exam.answers[i]===oi?'selected':''}" data-qi="${i}" data-oi="${oi}">
+        <span class="letter">${String.fromCharCode(97+oi)})</span><span>${o}</span>
+      </button>`).join('');
+    return `${header}<div class="exam-q"><div class="qnum mono">Questão ${String(i+1).padStart(2,'0')}</div><div class="qtext">${q.q}</div>${opts}</div>`;
+  }).join('');
+
+  return `
+    <div class="timer-bar">
+      <div><div class="label">tempo restante</div><div class="clock" id="examClock">${formatClock(exam.secondsLeft)}</div></div>
+      <div><span class="progress-text mono" id="examProgress">${Object.keys(exam.answers).length}/${exam.questions.length} respondidas</span></div>
+    </div>
+    ${rows}
+    <div class="exam-submit-bar">
+      <button class="btn" style="padding:13px 30px; font-size:14px;" onclick="confirmFinishExam()">Finalizar simulado</button>
+    </div>
+  `;
+}
+
+function attachExamHandlers(){
+  document.querySelectorAll('.exam-opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const qi = parseInt(btn.dataset.qi), oi = parseInt(btn.dataset.oi);
+      exam.answers[qi] = oi;
+      document.querySelectorAll(`.exam-opt[data-qi="${qi}"]`).forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('examProgress').textContent = `${Object.keys(exam.answers).length}/${exam.questions.length} respondidas`;
+    });
+  });
+}
+
+function confirmFinishExam(){
+  const answered = Object.keys(exam.answers).length;
+  const total = exam.questions.length;
+  if(answered < total){
+    const ok = confirm(`Você respondeu ${answered} de ${total} questões. Deseja finalizar mesmo assim?`);
+    if(!ok) return;
+  }
+  clearInterval(exam.timerId);
+  finalizeSimulado();
+}
+
+function finalizeSimulado(){
+  const byArea = {};
+  SUBJECTS.forEach(s=> byArea[s.id] = {correct:0, total:0});
+  let score = 0;
+  exam.questions.forEach((q,i)=>{
+    byArea[q.subjectId].total++;
+    if(exam.answers[i]===q.correct){ score++; byArea[q.subjectId].correct++; }
+  });
+  exam.result = { date: Date.now(), score, total: exam.questions.length, byArea };
+  simuladoHistory.push(exam.result);
+  saveSimuladoHistory();
+  navigate('simulado-review');
+}
+
+function renderSimuladoReview(){
+  const r = exam.result;
+  const bars = SUBJECTS.map(s=>{
+    const a = r.byArea[s.id];
+    const pct = a.total ? Math.round((a.correct/a.total)*100) : 0;
+    return `
+      <div class="area-bar-row">
+        <div class="name">${s.name}</div>
+        <div class="area-bar-track"><div class="area-bar-fill" style="width:${pct}%; background:${s.accent}"></div></div>
+        <div class="val mono">${a.correct}/${a.total}</div>
+      </div>`;
+  }).join('');
+
+  const qRows = exam.questions.map((q,i)=>{
+    const s = SUBJECTS.find(x=>x.id===q.subjectId);
+    const userAns = exam.answers[i];
+    const opts = q.opts.map((o,oi)=>{
+      let cls = '';
+      if(oi===q.correct) cls='correct';
+      else if(oi===userAns) cls='wrong';
+      return `<div class="review-opt ${cls}">${String.fromCharCode(97+oi)}) ${o}</div>`;
+    }).join('');
+    return `
+      <div class="review-q" style="border-left:3px solid ${s.accent}">
+        <div class="qnum mono" style="color:${s.accent}; font-size:11px; margin-bottom:6px;">${s.name} · Questão ${i+1}</div>
+        <div class="qtext">${q.q}</div>
+        ${opts}
+        <div class="explain">${q.exp}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="crumbs"><button onclick="navigate('home')">Início</button> / Resultado do simulado</div>
+    <div class="score-hero">
+      <div class="score-big">${r.score}<span style="font-size:24px; color:rgba(243,238,221,0.5);">/${r.total}</span></div>
+      <div class="score-sub">${Math.round((r.score/r.total)*100)}% de acerto · ${new Date(r.date).toLocaleDateString('pt-BR')}</div>
+    </div>
+    <div class="section-label">Desempenho por área</div>
+    <div class="area-bars">${bars}</div>
+    <button class="btn ghost" onclick="navigate('simulado-intro')" style="margin-bottom:30px;">Fazer outro simulado</button>
+    <div class="section-label">Revisão questão a questão</div>
+    ${qRows}
+  `;
+}
+
+/* ============ PROGRESS DASHBOARD ============ */
+function renderProgress(){
+  const totalTopics = allTopics().length;
+  const doneTopics = allTopics().filter(t=>progress[t.id]?.done).length;
+  const totalSimulados = simuladoHistory.length;
+  const avgScore = totalSimulados ? Math.round(simuladoHistory.reduce((a,r)=>a+(r.score/r.total),0)/totalSimulados*100) : 0;
+  const lastScore = totalSimulados ? simuladoHistory[simuladoHistory.length-1] : null;
+
+  // aggregate accuracy per subject from topic quizzes + simulado history
+  const agg = {};
+  SUBJECTS.forEach(s=> agg[s.id] = {correct:0,total:0});
+  allTopics().forEach(t=>{
+    const p = progress[t.id];
+    if(p?.done){ agg[t.subjectId].correct += p.score; agg[t.subjectId].total += p.total; }
+  });
+  simuladoHistory.forEach(r=>{
+    SUBJECTS.forEach(s=>{ agg[s.id].correct += r.byArea[s.id].correct; agg[s.id].total += r.byArea[s.id].total; });
+  });
+  const bars = SUBJECTS.map(s=>{
+    const a = agg[s.id];
+    const pct = a.total ? Math.round((a.correct/a.total)*100) : 0;
+    return `
+      <div class="area-bar-row">
+        <div class="name">${s.name}</div>
+        <div class="area-bar-track"><div class="area-bar-fill" style="width:${pct}%; background:${s.accent}"></div></div>
+        <div class="val mono">${a.total? pct+'%':'—'}</div>
+      </div>`;
+  }).join('');
+
+  const history = simuladoHistory.slice().reverse().map(r=>`
+    <div class="history-row"><span>${new Date(r.date).toLocaleDateString('pt-BR')}</span><span class="d">${r.score}/${r.total} · ${Math.round((r.score/r.total)*100)}%</span></div>
+  `).join('') || `<p class="empty-note">Nenhum simulado feito ainda. Que tal começar um?</p>`;
+
+  return `
+    <div class="crumbs"><button onclick="navigate('home')">Início</button> / Progresso</div>
+    <h1 style="margin-bottom:26px;">Seu desempenho</h1>
+    <div class="stat-cards">
+      <div class="stat-card"><div class="num">${doneTopics}/${totalTopics}</div><div class="lab">tópicos concluídos</div></div>
+      <div class="stat-card"><div class="num">${totalSimulados}</div><div class="lab">simulados feitos</div></div>
+      <div class="stat-card"><div class="num">${avgScore}%</div><div class="lab">média de acerto</div></div>
+      <div class="stat-card"><div class="num">${lastScore ? Math.round((lastScore.score/lastScore.total)*100)+'%' : '—'}</div><div class="lab">último simulado</div></div>
+    </div>
+    <div class="section-label">Acerto por área (aulas + simulados)</div>
+    <div class="area-bars" style="margin-bottom:40px;">${bars}</div>
+    <div class="section-label">Histórico de simulados</div>
+    <div class="lesson-card" style="padding:6px 20px;">${history}</div>
+  `;
+}
+
 loadProgress();
+loadSimuladoHistory();
 setInterval(updateCountdown, 60000);
 </script>
 </body>
